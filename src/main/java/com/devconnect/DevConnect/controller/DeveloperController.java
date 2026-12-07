@@ -1,52 +1,108 @@
 package com.devconnect.DevConnect.controller;
 
 import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.service.DeveloperService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @RestController
 @RequestMapping("/api/v1/developers")
 public class DeveloperController {
 
-    // ─── In-Memory Storage ────────────────────────────────────────
-    // ConcurrentHashMap is thread-safe — safe for concurrent requests
-    // AtomicLong is thread-safe for ID generation
-    // WARNING: All data is lost when the server restarts!
-    private final Map<Long, Developer> developerStore = new ConcurrentHashMap<>();
-    private final AtomicLong idCounter = new AtomicLong(1);
+    /*
+    Constructor Injection
+     */
+    private final DeveloperService developerService;
 
+    public DeveloperController(DeveloperService developerService) {
+        this.developerService = developerService;
+    }
+
+
+    @GetMapping
+    public ResponseEntity<List<Developer>> getAllDevelopers() {
+        List<Developer> allDevelopers = developerService.getAllDevelopers();
+
+        if(allDevelopers == null || allDevelopers.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(allDevelopers);
+    }
+
+    // Path Variable
     @GetMapping("/{id}")
-    public Developer getDeveloperById(@PathVariable Long id) {
-        return new Developer();
+    public ResponseEntity<Developer> getDeveloperByID(@PathVariable Long id) {
+        Developer developer = developerService.getDeveloperByID(id);
+
+        if(developer == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        return ResponseEntity.ok(developer);
+
     }
 
-    @GetMapping("/{skill1}/{skill2}")
-    public List<Developer> getDevelopersBySkills(@PathVariable String skill1, @PathVariable String skill2) {
-        return new ArrayList<>();
-    }
-
-    // GET /api/v1/developes/search?skill=Java&city=Bangalore&count=15
     @GetMapping("/search")
-    public List<Developer> getDevelopersBySkillAndLocation(
-             @RequestParam String skill,
-             @RequestParam(required = false) String city,
-             @RequestParam(defaultValue = "10") int count) {
-        return new ArrayList<>();
+    public ResponseEntity<List<Developer>> getDevelopersBySkill(
+            @RequestParam String skill,
+            @RequestParam(required = false) String name,
+            @RequestParam(defaultValue = "0") int cpunt
+    ) {
+
+        List<Developer> developerWithSkills = developerService.getDevelopersBySkill(skill);
+
+        if(developerWithSkills == null || developerWithSkills.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(developerWithSkills);
     }
 
-
-    // Body: {"name":"Riya","email":"riya@test.com","skills":["Java"]}
     @PostMapping
-    public Developer createDeveloper(@RequestBody Developer developer) {
-        System.out.println(developer.getName());
-        System.out.println(developer.getEmail());
+    public ResponseEntity<Developer> addDeveloper(@RequestBody Developer developer) {
 
-        return developer;
+        Developer newDeveloper = developerService.addDeveloper(developer);
+
+        if(newDeveloper == null)
+        {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(newDeveloper);
+
     }
+
+//    @PostMapping()
+//    public ResponseEntity<Developer> createDeveloper(@RequestBody Developer developer) {
+//        developer.setId(idCounter.getAndIncrement());
+//        developers.put(developer.getId(), developer);
+//        return ResponseEntity.status(HttpStatus.CREATED).build();
+//    }
+
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Developer> replaceDeveloper(@PathVariable Long id, @RequestBody Developer developer) {
+
+        Developer newDeveloper = developerService.replaceDeveloper(id, developer);
+
+        if(newDeveloper == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        return ResponseEntity.ok(newDeveloper);
+
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<Developer> updateDeveloper(@PathVariable Long developerId,
+                                                     Map<String, Object> updatedValues) {
+        return ResponseEntity.ok(developerService.updateDeveloper(developerId, updatedValues));
+    }
+
 
 }
