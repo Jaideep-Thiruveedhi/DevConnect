@@ -16,17 +16,23 @@ public class Skill {
 
     @Column(name = "name",
             nullable = false,
-            unique = true)
+            unique = true,
+            length = 100)
     private String name;
 
 
     @Column(name = "category",
-            nullable = false)
+            nullable = false,
+            length = 100)
     private String category;
 
     @ManyToMany(mappedBy = "skills")
     @JsonIgnore
     private List<Developer> developers = new ArrayList<>();
+
+    @ManyToMany(mappedBy = "skills")
+    @JsonIgnore
+    private List<Project> projects = new ArrayList<>();
 
     public Skill() {}
 
@@ -65,5 +71,13 @@ public class Skill {
 
     public void setDevelopers(List<Developer> developers) {
         this.developers = developers;
+    }
+
+    public List<Project> getProjects() {
+        return projects;
+    }
+
+    public void setProjects(List<Project> projects) {
+        this.projects = projects;
     }
 }
