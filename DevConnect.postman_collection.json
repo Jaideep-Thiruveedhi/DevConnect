@@ -1,0 +1,282 @@
+{
+  "info": {
+    "_postman_id": "5d8a67af-97bc-4cb3-b3cf-devconnect0101",
+    "name": "DevConnect - Lab 01 (Group A)",
+    "description": "Developer and Project API contracts for DevConnect Lab 01. Update developerId and projectId after creating resources.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Developers",
+      "item": [
+        {
+          "name": "Create Developer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ada Lovelace\",\n  \"email\": \"ada@example.com\",\n  \"phoneNumber\": \"+1-555-0100\",\n  \"bio\": \"Java developer and open-source contributor.\",\n  \"skills\": [\"Java\", \"Spring Boot\", \"PostgreSQL\"],\n  \"linkedInUrl\": \"https://www.linkedin.com/in/ada-lovelace\",\n  \"githubUrl\": \"https://github.com/ada-lovelace\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "developers"]
+            },
+            "description": "Creates a developer. Returns 201 with a Location header. name, email, phoneNumber, and bio are required."
+          },
+          "response": []
+        },
+        {
+          "name": "List Developers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "developers"]
+            },
+            "description": "Returns all developers, or 200 with an empty array when none exist."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Developer by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers/{{developerId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "developers", "{{developerId}}"]
+            },
+            "description": "Returns the requested developer, or 404 when it does not exist."
+          },
+          "response": []
+        },
+        {
+          "name": "Replace Developer (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ada Lovelace\",\n  \"email\": \"ada@example.com\",\n  \"phoneNumber\": \"+1-555-0100\",\n  \"bio\": \"Full replacement biography.\",\n  \"skills\": [\"Java\", \"Spring Boot\", \"Docker\"],\n  \"linkedInUrl\": \"https://www.linkedin.com/in/ada-lovelace\",\n  \"githubUrl\": \"https://github.com/ada-lovelace\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers/{{developerId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "developers", "{{developerId}}"]
+            },
+            "description": "Completely replaces the developer. Required create fields remain required. Nullable optional fields can be cleared with null; an empty skills array clears skills."
+          },
+          "response": []
+        },
+        {
+          "name": "Patch Developer (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Partially updated biography.\",\n  \"skills\": [\"Java\", \"Spring Boot\"],\n  \"linkedInUrl\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers/{{developerId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "developers", "{{developerId}}"]
+            },
+            "description": "Updates only supplied values. Omitted and explicit-null fields remain unchanged; an empty skills array clears skills."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Developers by Skill",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers/search?skill=Java",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "developers", "search"],
+              "query": [
+                {
+                  "key": "skill",
+                  "value": "Java"
+                }
+              ]
+            },
+            "description": "Searches developers by skill. Returns 200 with an empty array when there are no matches."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create Project",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"DevConnect API\",\n  \"description\": \"A developer collaboration platform.\",\n  \"skills\": [\"Java\", \"Spring Boot\"],\n  \"ownerId\": {{developerId}},\n  \"githubUrl\": \"https://github.com/example/devconnect\",\n  \"memberIds\": [{{developerId}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "projects"]
+            },
+            "description": "Creates a project. Returns 201 with a Location header. projectTitle and ownerId are required."
+          },
+          "response": []
+        },
+        {
+          "name": "List Projects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "projects"]
+            },
+            "description": "Returns all projects, or 200 with an empty array when none exist."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Project by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects/{{projectId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "projects", "{{projectId}}"]
+            },
+            "description": "Returns the requested project, or 404 when it does not exist."
+          },
+          "response": []
+        },
+        {
+          "name": "Replace Project (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"DevConnect Platform\",\n  \"description\": \"Complete replacement project description.\",\n  \"skills\": [\"Java\", \"Spring Boot\", \"PostgreSQL\"],\n  \"ownerId\": {{developerId}},\n  \"githubUrl\": \"https://github.com/example/devconnect-platform\",\n  \"memberIds\": [{{developerId}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects/{{projectId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "projects", "{{projectId}}"]
+            },
+            "description": "Completely replaces the project. projectTitle and ownerId are required. Nullable optional fields can be cleared with null; empty skills or memberIds arrays clear those collections."
+          },
+          "response": []
+        },
+        {
+          "name": "Patch Project (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Partially updated project description.\",\n  \"skills\": [\"Java\", \"Spring Boot\"],\n  \"githubUrl\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects/{{projectId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "projects", "{{projectId}}"]
+            },
+            "description": "Updates only supplied values. Omitted and explicit-null fields remain unchanged; empty skills or memberIds arrays clear those collections."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Projects by Skill",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects/search?skill=Java",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "projects", "search"],
+              "query": [
+                {
+                  "key": "skill",
+                  "value": "Java"
+                }
+              ]
+            },
+            "description": "Searches projects by skill. Returns 200 with an empty array when there are no matches."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Projects by Developer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects/developers/{{developerId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "projects", "developers", "{{developerId}}"]
+            },
+            "description": "Returns projects owned by the developer or including the developer as a member. Returns 200 with an empty array when there are no matches."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "developerId",
+      "value": "1"
+    },
+    {
+      "key": "projectId",
+      "value": "1"
+    }
+  ]
+}
