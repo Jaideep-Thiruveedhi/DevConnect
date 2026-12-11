@@ -1,23 +1,87 @@
 {
   "info": {
     "name": "DevConnect - Group B",
-    "description": "All 13 DevConnect Group B API requests. Create developers before creating projects and adjust ID variables as needed.",
+    "description": "Self-contained verification for all DevConnect Group B endpoints, including negative cases and PATCH field preservation. Values are unique per run.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('runId')) {",
+          "  pm.collectionVariables.set('runId', Date.now().toString());",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const specialStatuses = {",
+          "  'Get Unknown Developer': 404,",
+          "  'Create Duplicate Email Developer': 409",
+          "};",
+          "const expectedStatus = specialStatuses[pm.info.requestName] || (pm.request.method === 'POST' ? 201 : 200);",
+          "pm.test(`Status code is ${expectedStatus}`, function () {",
+          "  pm.response.to.have.status(expectedStatus);",
+          "});"
+        ]
+      }
+    }
+  ],
   "item": [
     {
       "name": "Developers",
       "item": [
         {
           "name": "Create Developer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('developerId', body.developerId);",
+                  "pm.collectionVariables.set('developerEmail', body.email);",
+                  "pm.collectionVariables.set('developerPhone', body.phoneNumber);",
+                  "pm.collectionVariables.set('developerName', body.name);"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Asha Rao\",\n  \"email\": \"asha.rao@example.com\",\n  \"phoneNumber\": \"+91-9000000001\",\n  \"bio\": \"Backend developer building Spring services.\",\n  \"city\": \"Bengaluru\",\n  \"yearsOfExperience\": 5,\n  \"gitHubUrl\": \"https://github.com/asha-rao-example\",\n  \"linkedInUrl\": \"https://www.linkedin.com/in/asha-rao-example\",\n  \"skills\": [\n    { \"name\": \"Java\", \"category\": \"Language\" },\n    { \"name\": \"Spring Boot\", \"category\": \"Framework\" }\n  ]\n}",
+              "raw": "{\n  \"name\": \"Asha Rao\",\n  \"email\": \"asha.rao+{{runId}}@example.com\",\n  \"phoneNumber\": \"+91-{{runId}}1\",\n  \"bio\": \"Backend developer building Spring services.\",\n  \"city\": \"Bengaluru\",\n  \"yearsOfExperience\": 5,\n  \"gitHubUrl\": \"https://github.com/asha-{{runId}}\",\n  \"linkedInUrl\": \"https://www.linkedin.com/in/asha-{{runId}}\",\n  \"skills\": [\n    { \"name\": \"Java\", \"category\": \"Language\" },\n    { \"name\": \"Spring Boot\", \"category\": \"Framework\" }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "Create Second Developer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('secondDeveloperId', pm.response.json().developerId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Arjun Rao\",\n  \"email\": \"arjun.rao+{{runId}}@example.com\",\n  \"phoneNumber\": \"+91-{{runId}}2\",\n  \"bio\": \"Full stack developer.\",\n  \"city\": \"Chennai\",\n  \"yearsOfExperience\": 4,\n  \"gitHubUrl\": \"https://github.com/arjun-{{runId}}\",\n  \"linkedInUrl\": \"https://www.linkedin.com/in/arjun-{{runId}}\",\n  \"skills\": [\n    { \"name\": \"Python\", \"category\": \"Language\" }\n  ]\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/api/v1/developers"
@@ -43,29 +107,48 @@
           "name": "Replace Developer",
           "request": {
             "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Asha Rao\",\n  \"email\": \"asha.rao@example.com\",\n  \"phoneNumber\": \"+91-9000000001\",\n  \"bio\": \"Senior backend developer and mentor.\",\n  \"city\": \"Pune\",\n  \"yearsOfExperience\": 7,\n  \"gitHubUrl\": \"https://github.com/asha-rao-example\",\n  \"linkedInUrl\": \"https://www.linkedin.com/in/asha-rao-example\",\n  \"skills\": [\n    { \"name\": \"Java\", \"category\": \"Language\" },\n    { \"name\": \"PostgreSQL\", \"category\": \"Database\" }\n  ]\n}",
+              "raw": "{\n  \"name\": \"{{developerName}}\",\n  \"email\": \"{{developerEmail}}\",\n  \"phoneNumber\": \"{{developerPhone}}\",\n  \"bio\": \"Senior backend developer and mentor.\",\n  \"city\": \"Pune\",\n  \"yearsOfExperience\": 7,\n  \"gitHubUrl\": \"https://github.com/asha-{{runId}}\",\n  \"linkedInUrl\": \"https://www.linkedin.com/in/asha-{{runId}}\",\n  \"skills\": [\n    { \"name\": \"Java\", \"category\": \"Language\" },\n    { \"name\": \"PostgreSQL\", \"category\": \"Database\" }\n  ]\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
           }
         },
         {
-          "name": "Patch Developer",
+          "name": "Patch Developer City Only",
           "request": {
             "method": "PATCH",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"city\": \"Hyderabad\",\n  \"yearsOfExperience\": 8,\n  \"skills\": [\n    { \"name\": \"Java\", \"category\": \"Language\" }\n  ]\n}",
+              "raw": "{\"city\":\"X\"}",
               "options": { "raw": { "language": "json" } }
             },
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          }
+        },
+        {
+          "name": "Get Developer After City Patch",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('PATCH preserves name and email and updates only city', function () {",
+                  "  pm.expect(body.name).to.eql(pm.collectionVariables.get('developerName'));",
+                  "  pm.expect(body.email).to.eql(pm.collectionVariables.get('developerEmail'));",
+                  "  pm.expect(body.city).to.eql('X');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
             "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
           }
         },
@@ -78,10 +161,54 @@
               "raw": "{{baseUrl}}/api/v1/developers/search?skill=Java",
               "host": ["{{baseUrl}}"],
               "path": ["api", "v1", "developers", "search"],
-              "query": [
-                { "key": "skill", "value": "Java" }
-              ]
+              "query": [{ "key": "skill", "value": "Java" }]
             }
+          }
+        },
+        {
+          "name": "Search Developers by Missing Skill",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Missing skill returns an empty array', function () {",
+                  "  pm.expect(pm.response.json()).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers/search?skill=NoSuchSkill",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "developers", "search"],
+              "query": [{ "key": "skill", "value": "NoSuchSkill" }]
+            }
+          }
+        },
+        {
+          "name": "Get Unknown Developer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/developers/999999"
+          }
+        },
+        {
+          "name": "Create Duplicate Email Developer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Duplicate Email\",\n  \"email\": \"{{developerEmail}}\",\n  \"phoneNumber\": \"+91-{{runId}}3\",\n  \"bio\": \"This request must conflict.\",\n  \"city\": \"Delhi\",\n  \"yearsOfExperience\": 1,\n  \"gitHubUrl\": \"https://github.com/duplicate-{{runId}}\",\n  \"linkedInUrl\": \"https://www.linkedin.com/in/duplicate-{{runId}}\",\n  \"skills\": []\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
           }
         }
       ]
@@ -91,14 +218,24 @@
       "item": [
         {
           "name": "Create Project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('projectId', body.projectId);",
+                  "pm.collectionVariables.set('projectTitle', body.title);"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Group B Collaboration Platform\",\n  \"description\": \"A project for matching developers by skills.\",\n  \"status\": \"OPEN\",\n  \"ownerId\": 1,\n  \"skills\": [\n    { \"name\": \"Java\", \"category\": \"Language\" },\n    { \"name\": \"Spring Boot\", \"category\": \"Framework\" }\n  ],\n  \"members\": [\n    { \"developerId\": 2, \"memberRole\": \"CONTRIBUTOR\" }\n  ]\n}",
+              "raw": "{\n  \"title\": \"Group B Collaboration Platform {{runId}}\",\n  \"description\": \"A project for matching developers by skills.\",\n  \"status\": \"OPEN\",\n  \"ownerId\": {{developerId}},\n  \"skills\": [\n    { \"name\": \"Java\", \"category\": \"Language\" },\n    { \"name\": \"Spring Boot\", \"category\": \"Framework\" }\n  ],\n  \"members\": [\n    { \"developerId\": {{secondDeveloperId}}, \"memberRole\": \"CONTRIBUTOR\" }\n  ]\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/api/v1/projects"
@@ -124,12 +261,10 @@
           "name": "Replace Project",
           "request": {
             "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Group B Collaboration Platform\",\n  \"description\": \"An updated platform for developer collaboration.\",\n  \"status\": \"IN_PROGRESS\",\n  \"ownerId\": 1,\n  \"skills\": [\n    { \"name\": \"Java\", \"category\": \"Language\" },\n    { \"name\": \"PostgreSQL\", \"category\": \"Database\" }\n  ],\n  \"members\": [\n    { \"developerId\": 2, \"memberRole\": \"ADMIN\" }\n  ]\n}",
+              "raw": "{\n  \"title\": \"{{projectTitle}}\",\n  \"description\": \"An updated platform for developer collaboration.\",\n  \"status\": \"IN_PROGRESS\",\n  \"ownerId\": {{developerId}},\n  \"skills\": [\n    { \"name\": \"Java\", \"category\": \"Language\" },\n    { \"name\": \"PostgreSQL\", \"category\": \"Database\" }\n  ],\n  \"members\": [\n    { \"developerId\": {{secondDeveloperId}}, \"memberRole\": \"ADMIN\" }\n  ]\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
@@ -139,9 +274,7 @@
           "name": "Patch Project",
           "request": {
             "method": "PATCH",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"description\": \"The collaboration platform is now in progress.\",\n  \"status\": \"IN_PROGRESS\"\n}",
@@ -159,9 +292,7 @@
               "raw": "{{baseUrl}}/api/v1/projects/search?skill=Java",
               "host": ["{{baseUrl}}"],
               "path": ["api", "v1", "projects", "search"],
-              "query": [
-                { "key": "skill", "value": "Java" }
-              ]
+              "query": [{ "key": "skill", "value": "Java" }]
             }
           }
         },
@@ -178,8 +309,13 @@
   ],
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "developerId", "value": "1" },
-    { "key": "secondDeveloperId", "value": "2" },
-    { "key": "projectId", "value": "1" }
+    { "key": "runId", "value": "" },
+    { "key": "developerId", "value": "" },
+    { "key": "secondDeveloperId", "value": "" },
+    { "key": "projectId", "value": "" },
+    { "key": "developerEmail", "value": "" },
+    { "key": "developerPhone", "value": "" },
+    { "key": "developerName", "value": "" },
+    { "key": "projectTitle", "value": "" }
   ]
 }
