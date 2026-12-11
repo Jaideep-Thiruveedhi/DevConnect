@@ -41,7 +41,8 @@ public class Developer {
     private String phoneNumber;
 
     @Column(name = "bio",
-            nullable = false)
+            nullable = false,
+            length = 2000)
     private String bio;
 
     private String city;
@@ -52,7 +53,7 @@ public class Developer {
             joinColumns = @JoinColumn(name = "developer_id"), //FK pointing to this(Developer) entity
             inverseJoinColumns = @JoinColumn(name = "skill_id")
      )
-    private List<Skill> skills;
+    private List<Skill> skills = new ArrayList<>();
 
     @Column(name = "linkedin_url",
             unique = true)
@@ -146,14 +147,8 @@ public class Developer {
         return skills;
     }
 
-    // Is this method safe?
     public void setSkills(List<Skill> skills) {
-        if (this.skills == null) {
-            this.skills = new ArrayList<>();
-        }
-
-        this.skills.addAll(skills);
-
+        this.skills = new ArrayList<>(skills);
     }
 
     public void addSkill(Skill skill) {
